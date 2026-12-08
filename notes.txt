@@ -1,30 +1,41 @@
-Megamp Industries — Battery Warranty Claims Dashboard
-Implementation notes
+MEGAMP INDUSTRIES
+Battery Warranty Claims Dashboard
+Implementation Notes
 
-What is included
-- index.html: single-page dashboard with 15 sample claims.
-- Summary cards showing total claims and counts by status.
-- Search by claim number or battery serial number.
-- Filter claims by status.
-- Claim workflow: New -> Inspection -> Approved or Rejected.
-- Summary cards and table refresh after a status change.
-- proposal.pdf: one-page backend design proposal.
+1. Project Overview
+The Battery Warranty Claims Dashboard is a browser-based frontend prototype designed to help staff view, search, filter, and update battery warranty claims.
 
-What I would add with more time
-1. Connect the dashboard to a real REST API and PostgreSQL database so updates persist after refresh.
-2. Add staff login and role-based permissions for viewers, claims officers, supervisors and administrators.
-3. Add claim creation and editing, inspection remarks, and attachment uploads for invoices or battery photos.
-4. Add a status-change audit trail showing who changed a claim and when.
-5. Add automated tests for searching, filtering, valid/invalid status transitions and role permissions.
-6. Improve accessibility, mobile responsiveness, loading states and user-friendly error messages.
-7. Add deployment, database backups, monitoring and API documentation.
+2. Included Files
+- index.html — Dashboard interface and frontend functionality.
+- proposal.pdf — Proposed backend architecture and implementation plan.
+- notes.txt — Project implementation notes.
 
-AI tools used
-- ChatGPT was used as an assistant for step-by-step guidance, code suggestions,
-  debugging support and drafting the backend proposal.
-- I reviewed and tested the dashboard behavior in the browser and should be
-  prepared to explain and modify the implementation myself.
+3. Implemented Features
+- Displays 15 sample warranty claims.
+- Shows summary counts for claim statuses.
+- Searches claims by claim number and serial number.
+- Filters claims by status.
+- Supports the workflow: New → Inspection → Approved or Rejected.
+- Displays a confirmation prompt before rejecting a claim.
+- Updates the dashboard counts and table when a claim status changes.
+- Displays feedback messages after actions.
+- Uses a responsive layout for different screen sizes.
 
-Note
-The dashboard currently uses in-page sample data. It is a front-end demonstration;
-it does not connect to a live backend or persist claim updates to a database.
+4. Current Limitations
+- The dashboard uses sample data only.
+- It is not connected to a REST API or PostgreSQL database.
+- User login and role-based access are not implemented.
+- Changes are stored only in browser memory and reset when the page is refreshed.
+- The sample claims are for demonstration purposes and are not real customer records.
+
+5. Future Enhancements
+- Connect the dashboard to a REST API and PostgreSQL database.
+- Add staff login and role-based permissions.
+- Support creating and editing claims.
+- Add inspection remarks and document attachments.
+- Maintain an audit trail of claim status changes.
+- Add automated testing and improve accessibility.
+- Include production deployment, backups, monitoring, and API documentation.
+
+6. How to Run
+Open index.html in a web browser, or open the project folder in Visual Studio Code and run index.html using the Live Server extension.
