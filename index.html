@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Megamp | Warranty Claims Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #777;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        .card p {
+            color: #777;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 28px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input {
+            flex: 1;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #777;
+            font-size: 13px;
+        }
+
+        button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 5px;
+            background: #2457d6;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #eee;
+        }
+
+        @media (max-width: 800px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Battery Warranty Claims Dashboard</h1>
+        <p>Manage and track customer battery warranty claims.</p>
+    </header>
+
+    <!-- Summary Cards -->
+
+    <section class="summary">
+
+        <div class="card">
+            <p>Total Claims</p>
+            <h2 id="totalClaims">0</h2>
+        </div>
+
+        <div class="card">
+            <p>New</p>
+            <h2 id="newClaims">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Inspection</p>
+            <h2 id="inspectionClaims">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Approved</p>
+            <h2 id="approvedClaims">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Rejected</p>
+            <h2 id="rejectedClaims">0</h2>
+        </div>
+
+    </section>
+
+    <!-- Search and Filter -->
+
+    <section class="controls">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by claim number or serial number"
+        >
+
+        <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Inspection">Inspection</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+
+    </section>
+
+    <!-- Claims Table -->
+
+    <section class="table-container">
+
+        <h2>Warranty Claims</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Claim No.</th>
+                    <th>Serial Number</th>
+                    <th>Model</th>
+                    <th>City</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="claimsTable">
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+
+
+<script>
+
+
+// STEP 1: Store all 15 warranty claims
+
+const claims = [
+    { claimNo: "WC-1001", serial: "MB12-240518-0042", model: "MB-12V-100Ah", city: "Mysuru", date: "2026-11-28", status: "New" },
+    { claimNo: "WC-1002", serial: "MB12-240518-0043", model: "MB-12V-150Ah", city: "Bengaluru", date: "2026-11-29", status: "New" },
+    { claimNo: "WC-1003", serial: "MB12-240518-0044", model: "MB-12V-100Ah", city: "Udupi", date: "2026-11-30", status: "New" },
+    { claimNo: "WC-1004", serial: "MB12-240518-0045", model: "MB-12V-200Ah", city: "Mangaluru", date: "2026-12-01", status: "New" },
+    { claimNo: "WC-1005", serial: "MB12-240518-0046", model: "MB-12V-100Ah", city: "Hubballi", date: "2026-12-01", status: "New" },
+    { claimNo: "WC-1006", serial: "MB12-240518-0047", model: "MB-12V-150Ah", city: "Bengaluru", date: "2026-12-02", status: "Inspection" },
+    { claimNo: "WC-1007", serial: "MB12-240518-0048", model: "MB-12V-100Ah", city: "Mysuru", date: "2026-12-02", status: "Inspection" },
+    { claimNo: "WC-1008", serial: "MB12-240518-0049", model: "MB-12V-200Ah", city: "Udupi", date: "2026-12-03", status: "Inspection" },
+    { claimNo: "WC-1009", serial: "MB12-240518-0050", model: "MB-12V-150Ah", city: "Tumakuru", date: "2026-12-03", status: "Inspection" },
+    { claimNo: "WC-1010", serial: "MB12-240518-0051", model: "MB-12V-100Ah", city: "Bengaluru", date: "2026-12-04", status: "Approved" },
+    { claimNo: "WC-1011", serial: "MB12-240518-0052", model: "MB-12V-200Ah", city: "Mangaluru", date: "2026-12-04", status: "Approved" },
+    { claimNo: "WC-1012", serial: "MB12-240518-0053", model: "MB-12V-150Ah", city: "Mysuru", date: "2026-12-05", status: "Approved" },
+    { claimNo: "WC-1013", serial: "MB12-240518-0054", model: "MB-12V-100Ah", city: "Udupi", date: "2026-12-05", status: "Approved" },
+    { claimNo: "WC-1014", serial: "MB12-240518-0055", model: "MB-12V-200Ah", city: "Hubballi", date: "2026-12-06", status: "Rejected" },
+    { claimNo: "WC-1015", serial: "MB12-240518-0056", model: "MB-12V-150Ah", city: "Bengaluru", date: "2026-12-06", status: "Rejected" }
+];
+
+
+// STEP 2: Update summary cards
+
+function updateSummary() {
+
+    document.getElementById("totalClaims").textContent =
+        claims.length;
+
+    document.getElementById("newClaims").textContent =
+        claims.filter(claim => claim.status === "New").length;
+
+    document.getElementById("inspectionClaims").textContent =
+        claims.filter(claim => claim.status === "Inspection").length;
+
+    document.getElementById("approvedClaims").textContent =
+        claims.filter(claim => claim.status === "Approved").length;
+
+    document.getElementById("rejectedClaims").textContent =
+        claims.filter(claim => claim.status === "Rejected").length;
+}
+
+
+// STEP 3: Display claims
+
+function displayClaims() {
+
+    const table = document.getElementById("claimsTable");
+
+    const searchValue = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const selectedStatus =
+        document.getElementById("statusFilter").value;
+
+    const filteredClaims = claims.filter(claim => {
+
+        const matchesSearch =
+            claim.claimNo.toLowerCase().includes(searchValue) ||
+            claim.serial.toLowerCase().includes(searchValue);
+
+        const matchesStatus =
+            selectedStatus === "" ||
+            claim.status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    table.innerHTML = "";
+
+    if (filteredClaims.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center">
+                    No claims found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    filteredClaims.forEach(claim => {
+
+        const row = document.createElement("tr");
+
+        let actionButtons = "";
+
+        if (claim.status === "New") {
+
+            actionButtons = `
+                <button data-claim="${claim.claimNo}"
+                        data-next="Inspection">
+                    Start Inspection
+                </button>
+            `;
+
+        } else if (claim.status === "Inspection") {
+
+            actionButtons = `
+                <button data-claim="${claim.claimNo}"
+                        data-next="Approved">
+                    Approve
+                </button>
+
+                <button data-claim="${claim.claimNo}"
+                        data-next="Rejected"
+                        style="background:#dc3545">
+                    Reject
+                </button>
+            `;
+
+        } else {
+
+            actionButtons = `
+                <button disabled>Completed</button>
+            `;
+        }
+
+        row.innerHTML = `
+            <td>${claim.claimNo}</td>
+            <td>${claim.serial}</td>
+            <td>${claim.model}</td>
+            <td>${claim.city}</td>
+            <td>${claim.date}</td>
+            <td>
+                <span class="status">${claim.status}</span>
+            </td>
+            <td>${actionButtons}</td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+
+
+// STEP 4: Handle claim status updates
+
+document.getElementById("claimsTable")
+    .addEventListener("click", function(event) {
+
+        const button = event.target.closest("button[data-claim]");
+
+        if (!button) return;
+
+        const claimNo = button.dataset.claim;
+        const nextStatus = button.dataset.next;
+
+        const claim = claims.find(
+            item => item.claimNo === claimNo
+        );
+
+        if (!claim) return;
+
+        // Validate the workflow
+
+        if (
+            claim.status === "New" &&
+            nextStatus === "Inspection"
+        ) {
+            claim.status = "Inspection";
+        }
+
+        else if (
+            claim.status === "Inspection" &&
+            (nextStatus === "Approved" ||
+             nextStatus === "Rejected")
+        ) {
+            claim.status = nextStatus;
+        }
+
+        else {
+            return;
+        }
+
+        // Refresh dashboard after updating
+
+        updateSummary();
+        displayClaims();
+
+    });
+
+
+// STEP 5: Search functionality
+
+document.getElementById("searchInput")
+    .addEventListener("input", displayClaims);
+
+
+// STEP 6: Status filter functionality
+
+document.getElementById("statusFilter")
+    .addEventListener("change", displayClaims);
+
+
+// STEP 7: Initial dashboard rendering
+
+updateSummary();
+displayClaims();
+
+</script>
+
+</body>
+</html>

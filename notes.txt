@@ -1,0 +1,30 @@
+Megamp Industries — Battery Warranty Claims Dashboard
+Implementation notes
+
+What is included
+- index.html: single-page dashboard with 15 sample claims.
+- Summary cards showing total claims and counts by status.
+- Search by claim number or battery serial number.
+- Filter claims by status.
+- Claim workflow: New -> Inspection -> Approved or Rejected.
+- Summary cards and table refresh after a status change.
+- proposal.pdf: one-page backend design proposal.
+
+What I would add with more time
+1. Connect the dashboard to a real REST API and PostgreSQL database so updates persist after refresh.
+2. Add staff login and role-based permissions for viewers, claims officers, supervisors and administrators.
+3. Add claim creation and editing, inspection remarks, and attachment uploads for invoices or battery photos.
+4. Add a status-change audit trail showing who changed a claim and when.
+5. Add automated tests for searching, filtering, valid/invalid status transitions and role permissions.
+6. Improve accessibility, mobile responsiveness, loading states and user-friendly error messages.
+7. Add deployment, database backups, monitoring and API documentation.
+
+AI tools used
+- ChatGPT was used as an assistant for step-by-step guidance, code suggestions,
+  debugging support and drafting the backend proposal.
+- I reviewed and tested the dashboard behavior in the browser and should be
+  prepared to explain and modify the implementation myself.
+
+Note
+The dashboard currently uses in-page sample data. It is a front-end demonstration;
+it does not connect to a live backend or persist claim updates to a database.
